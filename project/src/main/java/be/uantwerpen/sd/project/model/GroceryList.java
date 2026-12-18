@@ -29,7 +29,6 @@ public class GroceryList implements PlanObserver {
     }
 
     public void addExtra(String name, int amount, String unit) {
-        if (name.isBlank() || amount <= 0) throw new IllegalArgumentException("Enter a name and an amount > 0.");
         extras.add(new GroceryItem(name.trim().toLowerCase(), amount, unit, true));
     }
 
@@ -38,11 +37,5 @@ public class GroceryList implements PlanObserver {
         List<GroceryItem> all = new ArrayList<>(generated.values());
         all.addAll(extras);
         return all;
-    }
-
-    /** Total of an ingredient in its base unit (0 if it is not on the list). */
-    public int amountOf(String name, String unit) {
-        GroceryItem item = generated.get(name + "|" + unit);
-        return item == null ? 0 : item.getAmount();
     }
 }

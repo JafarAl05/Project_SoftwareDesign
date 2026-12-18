@@ -23,10 +23,6 @@ public class GroceryItem {
 
     public void toggleBought() { bought = !bought; }
 
-    public String getName() { return name; }
-    public int getAmount() { return amount; }
-    public String getUnit() { return unit; }
-    public boolean isManual() { return manual; }
     public boolean isBought() { return bought; }
 
     @Override

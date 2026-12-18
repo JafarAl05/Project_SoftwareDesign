@@ -28,10 +28,6 @@ public class CommandHistory {
         undoStack.push(c);
     }
 
-    public boolean canUndo() { return !undoStack.isEmpty(); }
-
-    public boolean canRedo() { return !redoStack.isEmpty(); }
-
     public void clear() {
         undoStack.clear();
         redoStack.clear();

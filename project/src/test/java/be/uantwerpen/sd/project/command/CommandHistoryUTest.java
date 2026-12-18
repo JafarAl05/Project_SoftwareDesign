@@ -1,49 +1,65 @@
 package be.uantwerpen.sd.project.command;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
+/** Unit test of CommandHistory. The commands are MOCKS: we only check what the history calls. */
 class CommandHistoryUTest {
+    private CommandHistory history;
+    private Command a;
+    private Command b;
 
-    /** Small fake command: counts how often it is "on". */
-    static class Counter implements Command {
-        int value;
-        public void execute() { value++; }
-        public void undo() { value--; }
+    @BeforeEach
+    void setUp() {
+        history = new CommandHistory();
+        a = mock(Command.class);
+        b = mock(Command.class);
     }
 
     @Test
     void runUndoRedo() {
-        CommandHistory h = new CommandHistory();
-        Counter c = new Counter();
-        h.run(c);
-        assertEquals(1, c.value);
-        h.undo();
-        assertEquals(0, c.value);
-        assertTrue(h.canRedo());
-        h.redo();
-        assertEquals(1, c.value);
-        assertTrue(h.canUndo());
+        history.run(a);
+        verify(a).execute();
+        history.undo();
+        verify(a).undo();
+        history.redo();
+        verify(a, times(2)).execute();
+    }
+
+    @Test
+    void undoGoesBackwardsInOrder() {
+        history.run(a);
+        history.run(b);
+        history.undo();
+        verify(b).undo();
+        verify(a, never()).undo();
+        history.undo();
+        verify(a).undo();
     }
 
     @Test
     void emptyHistoryDoesNothing() {
-        CommandHistory h = new CommandHistory();
-        h.undo();
-        h.redo();
-        assertFalse(h.canUndo());
-        assertFalse(h.canRedo());
+        history.undo();
+        history.redo();
+        verifyNoInteractions(a);
     }
 
     @Test
     void newCommandClearsRedo() {
-        CommandHistory h = new CommandHistory();
-        h.run(new Counter());
-        h.undo();
-        h.run(new Counter());
-        assertFalse(h.canRedo());
-        h.clear();
-        assertFalse(h.canUndo());
+        history.run(a);
+        history.undo();
+        history.run(b);
+        history.redo();                       // nothing left to redo
+        verify(a, times(1)).execute();
+    }
+
+    @Test
+    void clearForgetsEverything() {
+        history.run(a);
+        history.clear();
+        history.undo();
+        verify(a, never()).undo();
     }
 }

@@ -28,8 +28,6 @@ public class Recipe {
     public List<Ingredient> getIngredients() { return ingredients; }
     public List<String> getTags() { return tags; }
 
-    public boolean hasTag(String tag) { return tags.contains(tag.toLowerCase()); }
-
     @Override
     public String toString() { return title; }   // this is how ListView and ComboBox show the title
 }

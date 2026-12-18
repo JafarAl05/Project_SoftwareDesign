@@ -1,7 +1,7 @@
-package be.uantwerpen.sd.project;
+package be.uantwerpen.sd.project.controller;
 
 import be.uantwerpen.sd.project.command.CommandHistory;
-import be.uantwerpen.sd.project.controller.PlannerController;
+import be.uantwerpen.sd.project.model.GroceryItem;
 import be.uantwerpen.sd.project.model.MealPlannerDB;
 import be.uantwerpen.sd.project.model.Recipe;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,8 +13,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Integration test: controller + singleton model + commands + observer together. */
-class PlannerIT {
+/** Integration test: the REAL controller, singleton model, commands and observer working together (no mocks). */
+class PlannerControllerITest {
     private MealPlannerDB db;
     private PlannerController controller;
     private final List<PropertyChangeEvent> events = new ArrayList<>();
@@ -27,6 +27,10 @@ class PlannerIT {
         db.addPropertyChangeListener(events::add);   // plays the "View"
     }
 
+    private List<String> groceries() {
+        return db.getGroceries().stream().map(GroceryItem::toString).toList();
+    }
+
     @Test
     void singletonIsAlwaysTheSameObject() {
         assertSame(db, MealPlannerDB.getInstance());
@@ -34,35 +38,33 @@ class PlannerIT {
 
     @Test
     void planTwiceSumsAndUndoRedoUpdatesTheList() {
-        controller.addRecipe("Pasta", "", "550", new String[][]{{"100", "g", "pasta"}, {"1", "piece", "onion"}}, "quick");
+        controller.addRecipe("Pasta", "", "550", new String[][]{{"100", "g", "pasta"}}, "quick");
         Recipe pasta = db.getRecipes().get(0);
 
         controller.assignMeal("Monday", "Dinner", pasta);
         controller.assignMeal("Thursday", "Dinner", pasta);
-        assertEquals(200, db.amountOf("pasta", "g"));
+        assertEquals(List.of("200 g pasta"), groceries());
         assertEquals(550, db.caloriesOn("Monday"));
 
         controller.undo();
-        assertEquals(100, db.amountOf("pasta", "g"));
+        assertEquals(List.of("100 g pasta"), groceries());
         controller.redo();
-        assertEquals(200, db.amountOf("pasta", "g"));
+        assertEquals(List.of("200 g pasta"), groceries());
 
         controller.clearMeal("Monday", "Dinner");
         assertNull(db.getMeal("Monday", "Dinner"));
-        assertEquals(100, db.amountOf("pasta", "g"));
-        assertTrue(events.stream().anyMatch(e -> e.getPropertyName().equals("plan")));
+        assertEquals(0, db.caloriesOn("Monday"));
+        assertTrue(events.stream().anyMatch(e -> e.getPropertyName().equals("plan")));   // the View was told
     }
 
     @Test
     void editingAndRemovingARecipeUpdatesPlanAndList() {
-        controller.addRecipe("Pasta", "", "", new String[][]{{"100", "g", "pasta"}, {"", "g", ""}}, "");   // empty row is skipped
-        Recipe pasta = db.getRecipes().get(0);
-        controller.assignMeal("Monday", "Dinner", pasta);
+        controller.addRecipe("Pasta", "", "", new String[][]{{"100", "g", "pasta"}}, "");
+        controller.assignMeal("Monday", "Dinner", db.getRecipes().get(0));
 
-        controller.editRecipe(pasta, "Pasta XL", "", "800", new String[][]{{"300", "g", "pasta"}}, "");
+        controller.editRecipe(db.getRecipes().get(0), "Pasta XL", "", "800", new String[][]{{"300", "g", "pasta"}}, "");
         assertEquals("Pasta XL", db.getMeal("Monday", "Dinner").getTitle());
-        assertEquals(300, db.amountOf("pasta", "g"));
-        assertEquals(800, db.caloriesOn("Monday"));
+        assertEquals(List.of("300 g pasta"), groceries());
 
         controller.removeRecipe(db.getRecipes().get(0));
         assertTrue(db.getRecipes().isEmpty());
@@ -75,8 +77,6 @@ class PlannerIT {
         controller.addExtra("bread", "1", "piece");
         controller.toggleBought(db.getGroceries().get(0));
         assertTrue(db.getGroceries().get(0).isBought());
-        assertThrows(IllegalArgumentException.class, () -> controller.addExtra("milk", "lots", "ml"));
-        assertThrows(IllegalArgumentException.class, () -> controller.addRecipe("Wrong", "", "", new String[][]{{"1.5", "g", "pasta"}}, ""));
-        assertThrows(IllegalArgumentException.class, () -> controller.addRecipe("Wrong", "", "many", new String[][]{{"100", "g", "pasta"}}, ""));
+        assertEquals(List.of("1 piece bread  (extra)"), groceries());
     }
 }

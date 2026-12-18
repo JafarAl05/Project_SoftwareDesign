@@ -50,8 +50,6 @@ public class WeekPlan {
 
     public void addObserver(PlanObserver o) { observers.add(o); }
 
-    public void removeObserver(PlanObserver o) { observers.remove(o); }
-
     private void notifyObservers() {
         for (PlanObserver o : observers) o.onPlanChanged(this);
     }

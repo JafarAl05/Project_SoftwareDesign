@@ -4,7 +4,10 @@ import be.uantwerpen.sd.project.command.CommandHistory;
 import be.uantwerpen.sd.project.command.SetMealCommand;
 import be.uantwerpen.sd.project.model.*;
 
-/** The CONTROLLER of MVC: turns clicks from the View into requests to the model. */
+/**
+ * The CONTROLLER of MVC: turns clicks from the View into requests to the model.
+ * It validates all input first, so the model only ever receives valid data.
+ */
 public class PlannerController {
     private final MealPlannerDB db;
     private final CommandHistory history;
@@ -45,7 +48,9 @@ public class PlannerController {
     public void toggleBought(GroceryItem item) { db.toggleBought(item); }
 
     public void addExtra(String name, String amount, String unit) {
-        db.addExtra(name, toInt(amount, "The amount"), unit);
+        int n = toInt(amount, "The amount");
+        if (name.isBlank() || n <= 0) throw new IllegalArgumentException("Enter a name and an amount > 0.");
+        db.addExtra(name, n, unit);   // only valid input reaches the model
     }
 
     /** Form fields -> Recipe. Empty rows are skipped. */

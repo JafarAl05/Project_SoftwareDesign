@@ -2,6 +2,7 @@ package be.uantwerpen.sd.project.model;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,8 +18,7 @@ class RecipeBuilderUTest {
         assertEquals("tasty", r.getDescription());
         assertEquals(550, r.getCalories());
         assertEquals(1, r.getIngredients().size());
-        assertTrue(r.hasTag("vegetarian"));
-        assertEquals(1, r.getTags().size());               // empty tag is ignored
+        assertEquals(List.of("vegetarian"), r.getTags());   // lower case, empty tag ignored
         assertEquals("Pasta", r.toString());
     }
 

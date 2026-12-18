@@ -72,8 +72,6 @@ public final class MealPlannerDB {
     // ---------- groceries ----------
     public List<GroceryItem> getGroceries() { return groceries.items(); }
 
-    public int amountOf(String name, String unit) { return groceries.amountOf(name, unit); }
-
     public void toggleBought(GroceryItem item) {
         item.toggleBought();
         pcs.firePropertyChange("groceries", null, item);
@@ -86,6 +84,4 @@ public final class MealPlannerDB {
 
     // ---------- MVC: the View subscribes here ----------
     public void addPropertyChangeListener(PropertyChangeListener l) { pcs.addPropertyChangeListener(l); }
-
-    public void removePropertyChangeListener(PropertyChangeListener l) { pcs.removePropertyChangeListener(l); }
 }
