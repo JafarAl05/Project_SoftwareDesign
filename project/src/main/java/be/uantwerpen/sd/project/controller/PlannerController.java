@@ -64,7 +64,7 @@ public class PlannerController {
         return b.build();
     }
 
-    /** "200" -> 200, with a clear message for "abc" or "1.5". */
+    //this is a simple string to integer converter (we use it for the amount so we can do calculations with it)
     private int toInt(String text, String what) {
         try {
             return Integer.parseInt(text.trim());

@@ -5,7 +5,7 @@ import java.util.Deque;
 
 /** COMMAND (invoker): runs commands and remembers them for undo/redo. */
 public class CommandHistory {
-    private final Deque<Command> undoStack = new ArrayDeque<>();
+    private final Deque<Command> undoStack = new ArrayDeque<>(); //two stacks (one for each action)
     private final Deque<Command> redoStack = new ArrayDeque<>();
 
     public void run(Command c) {

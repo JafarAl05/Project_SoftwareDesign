@@ -6,8 +6,8 @@ import be.uantwerpen.sd.project.model.Recipe;
 /** Puts a recipe on a day + meal (recipe == null = remove the meal). */
 public class SetMealCommand implements Command {
     private final MealPlannerDB db;   // the "receiver": it does the real work
-    private final String day;    // e.g. "Monday"
-    private final String slot;   // e.g. "Dinner"
+    private final String day;    // for example "Monday"
+    private final String slot;   // for example "Dinner"
     private final Recipe recipe;
     private Recipe previous;          // what was there before, needed for undo
 
